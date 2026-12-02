@@ -9,6 +9,34 @@ const STORAGE_KEYS = Object.freeze({
   DEVICE_META: 'bokadinhas_device_meta_v1'
 });
 
+const SETOR_LABELS = Object.freeze({
+  centro: 'Centro',
+  norte: 'Zona Norte',
+  sul: 'Zona Sul',
+  leste: 'Zona Leste',
+  outros: 'Outros / Regiões'
+});
+
+const CATEGORIAS_COMIDA = [
+  'Salgados',
+  'Lanches',
+  'Doces',
+  'Bebidas',
+  'Massas',
+  'Espetos',
+  'Mexicana',
+  'Porções'
+];
+
+function escapeHTML(str) {
+  return String(str ?? '')
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#39;');
+}
+
 function makeStallPhotoDataUri(bgTop, bgBottom, accent, title) {
   const safeTitle = String(title || 'BOKADINHA').replace(/[<>&"]/g, '');
   const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 260"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="${bgTop}"/><stop offset="100%" stop-color="${bgBottom}"/></linearGradient></defs><rect width="400" height="260" fill="url(#g)"/><circle cx="320" cy="60" r="46" fill="${accent}" opacity="0.22"/><rect x="28" y="28" width="110" height="26" rx="13" fill="${accent}"/><text x="83" y="45" text-anchor="middle" fill="#ffffff" font-family="Ubuntu, sans-serif" font-size="12" font-weight="700">BOKADINHA</text><circle cx="200" cy="140" r="56" fill="#ffffff" opacity="0.92"/><circle cx="200" cy="140" r="44" fill="none" stroke="${accent}" stroke-width="4"/><text x="200" y="145" text-anchor="middle" fill="#1a1a1a" font-family="Ubuntu, sans-serif" font-size="14" font-weight="700">${safeTitle}</text></svg>`;
@@ -24,18 +52,18 @@ const DEFAULT_STALLS = [
     setor: 'centro',
     setorLabel: 'Centro',
     endereco: 'Rua Marechal Deodoro, 420',
-    horario: 'Segunda a Sabado, das 18h as 02h',
+    horario: 'Segunda a Sábado, das 18h às 02h',
     nota: 4.8,
     totalAvaliacoes: 128,
     bebidas: 4.7,
     comida: 4.9,
     qualidade: 4.6,
     imagem: makeStallPhotoDataUri('#5c3535', '#d4b59f', '#3B1866', 'HOT DOG'),
-    descricao: 'Tradicao ha mais de 15 anos no bairro, famosa pelo pure de batata caseiro e linguica artesanal grelhada na chapa.',
-    tags: ['Lanches', 'Aberto ate 02h', 'Aceita PIX'],
+    descricao: 'Tradição há mais de 15 anos no bairro, famosa pelo purê de batata caseiro e linguiça artesanal grelhada na chapa.',
+    tags: ['Lanches', 'Aberto até 02h', 'Aceita PIX'],
     avaliacoes: [
-      { autor: '@juliana_silva', nota: 5.0, comentario: 'Melhor cachorro-quente da vida. Atendimento impecavel.' },
-      { autor: '@marcos_f', nota: 4.5, comentario: 'Muito bom, mas costuma lotar nos fins de semana apos a meia-noite.' }
+      { autor: '@juliana_silva', nota: 5.0, comentario: 'Melhor cachorro-quente da vida. Atendimento impecável.' },
+      { autor: '@marcos_f', nota: 4.5, comentario: 'Muito bom, mas costuma lotar nos fins de semana após a meia-noite.' }
     ]
   },
   {
@@ -45,8 +73,8 @@ const DEFAULT_STALLS = [
     categoriaLabel: 'Salgados & Fritos',
     setor: 'centro',
     setorLabel: 'Centro',
-    endereco: 'Praca da Republica, 95',
-    horario: 'Terca a Domingo, das 08h as 16h',
+    endereco: 'Praça da República, 95',
+    horario: 'Terça a Domingo, das 08h às 16h',
     nota: 4.9,
     totalAvaliacoes: 214,
     bebidas: 4.8,
@@ -67,7 +95,7 @@ const DEFAULT_STALLS = [
     setor: 'sul',
     setorLabel: 'Zona Sul',
     endereco: 'Av. Santo Amaro, 1480',
-    horario: 'Quarta a Domingo, das 16h as 23h',
+    horario: 'Quarta a Domingo, das 16h às 23h',
     nota: 4.6,
     totalAvaliacoes: 89,
     bebidas: 4.3,
@@ -77,18 +105,18 @@ const DEFAULT_STALLS = [
     descricao: 'Churros tradicionais e recheados com doce de leite artesanal, chocolate meio amargo e cobertura de castanha.',
     tags: ['Doces & Sobremesas', 'Sobremesa', 'Aceita PIX'],
     avaliacoes: [
-      { autor: '@bianca_m', nota: 4.6, comentario: 'Doce de leite muito equilibrado, nao fica enjoativo.' }
+      { autor: '@bianca_m', nota: 4.6, comentario: 'Doce de leite muito equilibrado, não fica enjoativo.' }
     ]
   },
   {
     id: 'espetinho-gordao',
-    nome: 'Espetinho do Gordao',
+    nome: 'Espetinho do Gordão',
     categoria: 'salgados',
     categoriaLabel: 'Salgados & Fritos',
     setor: 'norte',
     setorLabel: 'Zona Norte',
     endereco: 'Av. Braz Leme, 810',
-    horario: 'Quinta a Domingo, das 18h30 as 01h',
+    horario: 'Quinta a Domingo, das 18h30 às 01h',
     nota: 4.7,
     totalAvaliacoes: 162,
     bebidas: 4.7,
@@ -103,32 +131,32 @@ const DEFAULT_STALLS = [
   },
   {
     id: 'caldo-cana-praca',
-    nome: 'Caldo de Cana da Praca',
+    nome: 'Caldo de Cana da Praça',
     categoria: 'bebidas',
     categoriaLabel: 'Bebidas & Caldos',
     setor: 'sul',
     setorLabel: 'Zona Sul',
     endereco: 'Rua Domingos de Morais, 612',
-    horario: 'Segunda a Domingo, das 10h as 21h',
+    horario: 'Segunda a Domingo, das 10h às 21h',
     nota: 4.5,
     totalAvaliacoes: 74,
     bebidas: 4.8,
     comida: 4.3,
     qualidade: 4.5,
     imagem: makeStallPhotoDataUri('#2e6930', '#cfe3c9', '#3B1866', 'GARAPA'),
-    descricao: 'Garapa moida na hora com limao e gengibre, alem de pasteis simples e lanches rapidos.',
+    descricao: 'Garapa moída na hora com limão e gengibre, além de pastéis simples e lanches rápidos.',
     tags: ['Bebidas & Caldos', 'Refrescante', 'Aceita PIX'],
     avaliacoes: []
   },
   {
     id: 'hamburguer-rua-sp',
-    nome: 'Hamburguer de Rua SP',
+    nome: 'Hambúrguer de Rua SP',
     categoria: 'lanches',
-    categoriaLabel: 'Lanches & Podroes',
+    categoriaLabel: 'Lanches & Podrões',
     setor: 'norte',
     setorLabel: 'Zona Norte',
-    endereco: 'Rua Voluntarios da Patria, 1920',
-    horario: 'Quarta a Domingo, das 18h as 00h30',
+    endereco: 'Rua Voluntários da Pátria, 1920',
+    horario: 'Quarta a Domingo, das 18h às 00h30',
     nota: 4.8,
     totalAvaliacoes: 105,
     bebidas: 4.6,
@@ -136,7 +164,7 @@ const DEFAULT_STALLS = [
     qualidade: 4.7,
     imagem: makeStallPhotoDataUri('#3b2820', '#dfc2a8', '#3B1866', 'BURGER'),
     descricao: 'Smash burgers na chapa com cheddar, cebola caramelizada e maionese da casa.',
-    tags: ['Lanches & Podroes', 'Chapa Quente', 'Aceita PIX'],
+    tags: ['Lanches & Podrões', 'Chapa Quente', 'Aceita PIX'],
     avaliacoes: []
   }
 ];
@@ -146,8 +174,8 @@ const DEFAULT_POSTS = [
     id: 'post-1',
     autor: '@carlos_burguer',
     contexto: 'avaliou Cachorro-quente do Joarez',
-    texto: 'Simplesmente o melhor podrao da zona norte! Molho especial e atendimento rapido.',
-    tempo: 'Ha 2 horas',
+    texto: 'Simplesmente o melhor podrão da região! Molho especial e atendimento rápido.',
+    tempo: 'Há 2 horas',
     likes: 14
   },
   {
@@ -155,14 +183,14 @@ const DEFAULT_POSTS = [
     autor: '@mari_gourmet',
     contexto: 'publicou uma nova barraquinha',
     texto: 'Adicionei a barraquinha de churros da esquina. Vale a pena provar o recheio de doce de leite.',
-    tempo: 'Ha 5 horas',
+    tempo: 'Há 5 horas',
     likes: 21
   }
 ];
 
-const DEFAULT_RECENT_SEARCHES = ['Batata de Marechal', 'Podrao de Osasco'];
+const DEFAULT_RECENT_SEARCHES = ['Batata de Marechal', 'Podrão de Osasco'];
 const DEFAULT_MY_REVIEWS = [
-  { stallName: 'Cachorro-quente do Joarez', nota: 5.0, comentario: 'Simplesmente o melhor podrao.' }
+  { stallName: 'Cachorro-quente do Joarez', nota: 5.0, comentario: 'Simplesmente o melhor podrão.' }
 ];
 const DEFAULT_USERS = [
   { nome: 'Nome do perfil', arroba: '@nome_do_perfil', email: 'usuario@bokadinhas.com', senha: '123' }
@@ -182,7 +210,10 @@ function loadState(key, fallback) {
 function saveState(key, value) {
   try {
     localStorage.setItem(key, JSON.stringify(value));
-  } catch (_) {}
+    return true;
+  } catch (_) {
+    return false;
+  }
 }
 
 let stalls = loadState(STORAGE_KEYS.STALLS, DEFAULT_STALLS);
@@ -216,7 +247,7 @@ function showToast(mensagem) {
   toastTimeout = setTimeout(() => toast.classList.remove('show'), 2800);
 }
 
-// ================= NAVEGACAO =================
+// ================= NAVEGAÇÃO =================
 const navButtons = document.querySelectorAll('.nav-btn[data-target]');
 const btnAddAvaliacao = document.getElementById('btn-add-avaliacao');
 const btnPerfil = document.getElementById('btn-perfil');
@@ -280,7 +311,7 @@ function limparHistoricoPesquisas() {
   recentSearches = [];
   saveState(STORAGE_KEYS.RECENT_SEARCHES, recentSearches);
   renderRecentSearches();
-  showToast('Historico de pesquisas limpo.');
+  showToast('Histórico de pesquisas limpo.');
 }
 
 searchInput?.addEventListener('focus', () => searchContainer.classList.add('open'));
@@ -313,31 +344,42 @@ searchInput?.addEventListener('keydown', (e) => {
 });
 
 // ================= CATEGORIAS E BARRAQUINHAS =================
-const categoriasComidaNomes = ['Salgados', 'Lanches', 'Doces', 'Bebidas', 'Massas', 'Espetos', 'Mexicana', 'Porcoes'];
 const inicioCircles = document.getElementById('inicio-circles');
 const emAltaCircles = document.getElementById('em-alta-circles');
 const categoriasGrid = document.getElementById('categorias-grid');
 
 if (inicioCircles) {
-  inicioCircles.innerHTML = categoriasComidaNomes
-    .map((cat) => `<div class="circle-item-sm" onclick="navigateTo('categorias')">${cat}</div>`)
-    .join('');
+  inicioCircles.innerHTML = CATEGORIAS_COMIDA.map(
+    (cat) => `<div class="circle-item-sm" onclick="navigateTo('categorias')">${escapeHTML(cat)}</div>`
+  ).join('');
 }
 if (emAltaCircles) {
-  emAltaCircles.innerHTML = Array.from({ length: 5 }, (_, i) =>
-    `<div class="circle-item-lg" onclick="navigateTo('categorias')">Categoria ${i + 1}</div>`
-  ).join('');
+  emAltaCircles.innerHTML = CATEGORIAS_COMIDA.slice(0, 5)
+    .map((cat) => `<div class="circle-item-lg" onclick="navigateTo('categorias')">${escapeHTML(cat)}</div>`)
+    .join('');
 }
 if (categoriasGrid) {
-  categoriasGrid.innerHTML = Array.from({ length: 16 }, (_, i) =>
-    `<div class="circle-item-lg" onclick="navigateTo('locais')">Cat ${i + 1}</div>`
-  ).join('');
+  const extraCategorias = [
+    ...CATEGORIAS_COMIDA,
+    'Pastéis',
+    'Caldos',
+    'Tapiocas',
+    'Açaí',
+    'Crepes',
+    'Sanduíches',
+    'Doces Caseiros',
+    'Sucos Naturais'
+  ];
+  categoriasGrid.innerHTML = extraCategorias
+    .map((cat) => `<div class="circle-item-lg" onclick="navigateTo('locais')">${escapeHTML(cat)}</div>`)
+    .join('');
 }
 
 function createStallCardHTML(stall, cardClass = 'card-tan') {
   const notaFmt = Number(stall.nota || 4.5).toFixed(1);
+  const safeName = escapeHTML(stall.nome);
   const photoSrc = stall.imagem || makeStallPhotoDataUri('#5c3535', '#d4b59f', '#3B1866', 'BOKADINHA');
-  return `<div class="${cardClass}" onclick="openStallDetail('${stall.id}')"><div class="card-img"><img class="stall-card-photo" src="${photoSrc}" alt="${stall.nome}" loading="lazy"></div><div class="card-footer"><span class="card-title-text">${stall.nome} - Nota ${notaFmt}</span></div></div>`;
+  return `<div class="${cardClass}" onclick="openStallDetail('${escapeHTML(stall.id)}')"><div class="card-img"><img class="stall-card-photo" src="${photoSrc}" alt="${safeName}" loading="lazy"></div><div class="card-footer"><span class="card-title-text">${safeName} - Nota ${notaFmt}</span></div></div>`;
 }
 
 function renderAllStallGrids() {
@@ -403,28 +445,32 @@ function openStallDetail(stallId) {
   const bigImgBox = document.querySelector('.stall-big-img');
   if (bigImgBox) {
     const detailPhoto = stall.imagem || makeStallPhotoDataUri('#5c3535', '#d4b59f', '#3B1866', 'BOKADINHA');
-    bigImgBox.innerHTML = `<img class="stall-detail-photo" src="${detailPhoto}" alt="${stall.nome}">`;
+    bigImgBox.innerHTML = `<img class="stall-detail-photo" src="${detailPhoto}" alt="${escapeHTML(stall.nome)}">`;
   }
-  document.querySelector('.stall-address').textContent = `Endereco: ${stall.endereco}`;
-  document.querySelector('.stall-setor').innerHTML = `Setor: <strong>${stall.setorLabel}</strong>`;
-  document.querySelector('.stall-horario').innerHTML = `Horario: <strong>${stall.horario}</strong>`;
-  document.querySelector('.stall-rating-badge').textContent = `Nota ${Number(stall.nota).toFixed(1)} / 5.0 (${stall.totalAvaliacoes} avaliacoes)`;
+  document.querySelector('.stall-address').textContent = `Endereço: ${stall.endereco}`;
+  document.querySelector('.stall-setor').innerHTML = `Setor: <strong>${escapeHTML(stall.setorLabel)}</strong>`;
+  document.querySelector('.stall-horario').innerHTML = `Horário: <strong>${escapeHTML(stall.horario)}</strong>`;
+  document.querySelector('.stall-rating-badge').textContent = `Nota ${Number(stall.nota).toFixed(1)} / 5.0 (${stall.totalAvaliacoes} avaliações)`;
 
-  document.querySelector('.stall-tags').innerHTML = (stall.tags || []).map((tag) => `<span class="tag">${tag}</span>`).join('');
+  document.querySelector('.stall-tags').innerHTML = (stall.tags || []).map((tag) => `<span class="tag">${escapeHTML(tag)}</span>`).join('');
 
   const breakdownCards = document.querySelectorAll('.breakdown-card');
   if (breakdownCards[0]) {
     breakdownCards[0].innerHTML = `<h3>Notas Detalhadas</h3><p>Bebidas: <strong>${Number(stall.bebidas).toFixed(1)}</strong></p><p>Comida: <strong>${Number(stall.comida).toFixed(1)}</strong></p><p>Qualidade / Higiene: <strong>${Number(stall.qualidade).toFixed(1)}</strong></p>`;
   }
   if (breakdownCards[1]) {
-    breakdownCards[1].innerHTML = `<h3>Sobre a Barraquinha</h3><p>${stall.descricao}</p>`;
+    breakdownCards[1].innerHTML = `<h3>Sobre a Barraquinha</h3><p>${escapeHTML(stall.descricao)}</p>`;
   }
 
   const reviewsList = document.querySelector('.reviews-list-container');
   if (reviewsList) {
     reviewsList.innerHTML = stall.avaliacoes?.length
-      ? stall.avaliacoes.map((av) => `<div class="review-item-card"><strong>${av.autor}</strong> - Nota ${Number(av.nota).toFixed(1)}<p>${av.comentario}</p></div>`).join('')
-      : '<p class="empty-state-msg">Ainda nao ha avaliacoes detalhadas para esta barraquinha.</p>';
+      ? stall.avaliacoes
+          .map(
+            (av) => `<div class="review-item-card"><strong>${escapeHTML(av.autor)}</strong> - Nota ${Number(av.nota).toFixed(1)}<p>${escapeHTML(av.comentario)}</p></div>`
+          )
+          .join('')
+      : '<p class="empty-state-msg">Ainda não há avaliações detalhadas para esta barraquinha.</p>';
   }
 
   syncFavoriteButton();
@@ -463,7 +509,7 @@ function renderFavorites() {
     : '<p class="empty-state-msg">Nenhuma barraquinha salva nos favoritos ainda.</p>';
 }
 
-// ================= INSIGNIAS SVG =================
+// ================= INSÍGNIAS SVG =================
 function createStarburstSVG(index) {
   const points = 32, outerR = 48, innerR = 40, cx = 50, cy = 50;
   const coords = [];
@@ -472,7 +518,7 @@ function createStarburstSVG(index) {
     const angle = (Math.PI * i) / points;
     coords.push(`${(cx + r * Math.cos(angle)).toFixed(2)},${(cy + r * Math.sin(angle)).toFixed(2)}`);
   }
-  return `<div class="badge-seal" onclick="showToast('Insignia de Explorador #${index + 1} visualizada.')"><svg viewBox="0 0 100 100"><polygon points="${coords.join(' ')}" fill="#7c3f11" /><circle cx="50" cy="50" r="38" fill="#d9d9d9" /></svg></div>`;
+  return `<div class="badge-seal" onclick="showToast('Insígnia de Explorador #${index + 1} visualizada.')"><svg viewBox="0 0 100 100"><polygon points="${coords.join(' ')}" fill="#7c3f11" /><circle cx="50" cy="50" r="38" fill="#d9d9d9" /></svg></div>`;
 }
 
 const badgesTop = document.getElementById('badges-top');
@@ -506,8 +552,28 @@ if (formCatCircles) {
 
 const fileInput = document.getElementById('file-input');
 const fileLabel = document.getElementById('file-label');
+let uploadedStallDataUri = null;
+
 fileInput?.addEventListener('change', () => {
-  fileLabel.textContent = fileInput.files.length ? `${fileInput.files.length} arquivo(s) selecionado(s)` : 'Nenhum arquivo selecionado';
+  const file = fileInput.files?.[0];
+  if (!file) {
+    uploadedStallDataUri = null;
+    fileLabel.textContent = 'Nenhum arquivo selecionado';
+    return;
+  }
+
+  if (file.size > 1.5 * 1024 * 1024) {
+    uploadedStallDataUri = null;
+    fileLabel.textContent = `${file.name} (muito grande para salvar — será usada imagem padrão)`;
+    return;
+  }
+
+  const reader = new FileReader();
+  reader.onload = () => {
+    uploadedStallDataUri = typeof reader.result === 'string' ? reader.result : null;
+    fileLabel.textContent = file.name;
+  };
+  reader.readAsDataURL(file);
 });
 
 const avalFileInput = document.getElementById('aval-file-input');
@@ -526,25 +592,18 @@ formCadastro?.addEventListener('submit', (e) => {
 
   const nome = document.getElementById('nome-local').value.trim();
   const endereco = document.getElementById('localizacao').value.trim();
-  const setorRaw = document.getElementById('setor-bairro').value.trim();
+  const setorKey = document.getElementById('setor-bairro').value || 'centro';
+  const setorLabel = SETOR_LABELS[setorKey] || 'Centro';
   const horario = document.getElementById('horario-funcionamento').value.trim();
   const descricao = document.getElementById('descricao').value.trim();
 
-  if (!nome || !endereco || !setorRaw || !horario || !descricao) {
-    showToast('Preencha todos os campos obrigatorios.');
+  if (!nome || !endereco || !setorKey || !horario || !descricao) {
+    showToast('Preencha todos os campos obrigatórios.');
     return;
   }
 
-  const setorLower = setorRaw.toLowerCase();
-  const setorKey = setorLower.includes('norte') ? 'norte' : setorLower.includes('sul') ? 'sul' : 'centro';
   const catObj = cadastroCategories.find((c) => c.key === selectedCadastroCategory) || cadastroCategories[0];
-
-  let uploadedPhotoUri = makeStallPhotoDataUri('#5c3535', '#d4b59f', '#3B1866', nome.slice(0, 10).toUpperCase());
-  if (fileInput?.files?.[0]) {
-    try {
-      uploadedPhotoUri = URL.createObjectURL(fileInput.files[0]);
-    } catch (_) {}
-  }
+  const photoUri = uploadedStallDataUri || makeStallPhotoDataUri('#5c3535', '#d4b59f', '#3B1866', nome.slice(0, 10).toUpperCase());
 
   const newStall = {
     id: `${nome.toLowerCase().replace(/[^a-z0-9]+/g, '-')}-${Date.now()}`,
@@ -552,7 +611,7 @@ formCadastro?.addEventListener('submit', (e) => {
     categoria: catObj.key,
     categoriaLabel: catObj.label,
     setor: setorKey,
-    setorLabel: setorRaw,
+    setorLabel,
     endereco,
     horario,
     nota: 5.0,
@@ -560,7 +619,7 @@ formCadastro?.addEventListener('submit', (e) => {
     bebidas: 5.0,
     comida: 5.0,
     qualidade: 5.0,
-    imagem: uploadedPhotoUri,
+    imagem: photoUri,
     descricao,
     tags: [catObj.label, 'Novo Cadastro', 'Aceita PIX'],
     avaliacoes: []
@@ -568,15 +627,21 @@ formCadastro?.addEventListener('submit', (e) => {
 
   stalls.unshift(newStall);
   rebuildStallIndex();
-  saveState(STORAGE_KEYS.STALLS, stalls);
+  const saved = saveState(STORAGE_KEYS.STALLS, stalls);
+  if (!saved && uploadedStallDataUri) {
+    newStall.imagem = makeStallPhotoDataUri('#5c3535', '#d4b59f', '#3B1866', nome.slice(0, 10).toUpperCase());
+    saveState(STORAGE_KEYS.STALLS, stalls);
+  }
+
   renderAllStallGrids();
   formCadastro.reset();
+  uploadedStallDataUri = null;
   if (fileLabel) fileLabel.textContent = 'Nenhum arquivo selecionado';
   showToast(`Barraquinha "${nome}" cadastrada com sucesso.`);
   openStallDetail(newStall.id);
 });
 
-// ================= SOBREPOSICAO DE BUSCA NA AVALIACAO =================
+// ================= SOBREPOSIÇÃO DE BUSCA NA AVALIAÇÃO =================
 const avalNomeInput = document.getElementById('aval-nome-local');
 const avalSuggestionsList = document.getElementById('aval-suggestions-list');
 const avalAutocompleteBox = document.getElementById('aval-autocomplete-box');
@@ -587,13 +652,15 @@ function renderAvalSuggestions(query) {
   const matches = q ? stalls.filter((s) => matchesStallQuery(s, q)) : stalls;
 
   if (!matches.length) {
-    avalSuggestionsList.innerHTML = '<div class="autocomplete-empty">Nenhuma barraquinha cadastrada corresponde ao termo. Voce ainda pode avaliar digitando o nome.</div>';
+    avalSuggestionsList.innerHTML = '<div class="autocomplete-empty">Nenhuma barraquinha cadastrada corresponde ao termo. Você ainda pode avaliar digitando o nome.</div>';
     avalSuggestionsList.classList.add('open');
     return;
   }
 
   avalSuggestionsList.innerHTML = matches
-    .map((stall) => `<div class="autocomplete-item" data-stall-id="${stall.id}"><span class="autocomplete-item-title">${stall.nome}</span><span class="autocomplete-item-meta">${stall.categoriaLabel} - ${stall.setorLabel} - Nota ${Number(stall.nota).toFixed(1)}</span></div>`)
+    .map(
+      (stall) => `<div class="autocomplete-item" data-stall-id="${escapeHTML(stall.id)}"><span class="autocomplete-item-title">${escapeHTML(stall.nome)}</span><span class="autocomplete-item-meta">${escapeHTML(stall.categoriaLabel)} - ${escapeHTML(stall.setorLabel)} - Nota ${Number(stall.nota).toFixed(1)}</span></div>`
+    )
     .join('');
 
   avalSuggestionsList.querySelectorAll('.autocomplete-item').forEach((item) => {
@@ -634,7 +701,7 @@ formAvaliacao?.addEventListener('submit', (e) => {
   const comentario = document.getElementById('aval-descricao').value.trim();
 
   if (!nomeBarraquinha || !comentario) {
-    showToast('Informe a barraquinha e o comentario da avaliacao.');
+    showToast('Informe a barraquinha e o comentário da avaliação.');
     return;
   }
   if ([notaGeral, notaBebidas, notaComida, notaQualidade].some((n) => n === null)) {
@@ -664,8 +731,8 @@ formAvaliacao?.addEventListener('submit', (e) => {
       categoriaLabel: 'Lanches',
       setor: 'centro',
       setorLabel: 'Centro',
-      endereco: 'Endereco a confirmar',
-      horario: 'Horario a confirmar',
+      endereco: 'Endereço a confirmar',
+      horario: 'Horário a confirmar',
       nota: notaGeral,
       totalAvaliacoes: 1,
       bebidas: notaBebidas,
@@ -688,17 +755,21 @@ formAvaliacao?.addEventListener('submit', (e) => {
   formAvaliacao.reset();
   avalSuggestionsList?.classList.remove('open');
   if (avalFileLabel) avalFileLabel.textContent = 'Nenhum arquivo selecionado';
-  showToast(`Avaliacao publicada para "${targetStall.nome}".`);
+  showToast(`Avaliação publicada para "${targetStall.nome}".`);
   openStallDetail(targetStall.id);
 });
 
-// ================= PERFIL, CONFIG & ACORDEAO =================
+// ================= PERFIL, CONFIG & ACORDEÃO =================
 function renderMyReviews() {
   const box = document.querySelector('.profile-reviews-box');
   if (!box) return;
   box.innerHTML = myReviews.length
-    ? myReviews.map((r) => `<div class="my-review-item"><strong>${r.stallName}</strong> - Nota ${Number(r.nota).toFixed(1)}<p>"${r.comentario}"</p></div>`).join('')
-    : '<p class="empty-state-msg">Voce ainda nao publicou avaliacoes.</p>';
+    ? myReviews
+        .map(
+          (r) => `<div class="my-review-item"><strong>${escapeHTML(r.stallName)}</strong> - Nota ${Number(r.nota).toFixed(1)}<p>"${escapeHTML(r.comentario)}"</p></div>`
+        )
+        .join('')
+    : '<p class="empty-state-msg">Você ainda não publicou avaliações.</p>';
 }
 
 document.querySelectorAll('.sub-tab-btn').forEach((btn) => {
@@ -721,7 +792,9 @@ document.querySelectorAll('.accordion-header').forEach((header) => {
 
 const profileFav = document.getElementById('profile-fav-categories');
 if (profileFav) {
-  profileFav.innerHTML = Array.from({ length: 8 }, () => '<div class="profile-fav-circle"></div>').join('');
+  profileFav.innerHTML = CATEGORIAS_COMIDA.map(
+    (cat) => `<div class="profile-fav-circle" title="${escapeHTML(cat)}">${escapeHTML(cat)}</div>`
+  ).join('');
 }
 
 function resetarDadosDemo() {
@@ -754,7 +827,7 @@ function renderCommunityPosts() {
   if (!container) return;
   container.innerHTML = communityPosts
     .map(
-      (post) => `<div class="community-box" data-post-id="${post.id}"><div class="comm-header"><strong>${post.autor}</strong> ${post.contexto ? `${post.contexto} - ` : ''}${post.tempo}</div><p>"${post.texto}"</p><div class="community-post-actions"><button class="comm-action-btn" onclick="curtirPost('${post.id}', this)">Curtir (<span class="like-count">${post.likes}</span>)</button><button class="comm-action-btn" onclick="handleProtectedAction(() => showToast('Dica salva na sua lista.'))">Salvar Dica</button></div></div>`
+      (post) => `<div class="community-box" data-post-id="${escapeHTML(post.id)}"><div class="comm-header"><strong>${escapeHTML(post.autor)}</strong> ${post.contexto ? `${escapeHTML(post.contexto)} - ` : ''}${escapeHTML(post.tempo)}</div><p>"${escapeHTML(post.texto)}"</p><div class="community-post-actions"><button class="comm-action-btn" onclick="curtirPost('${escapeHTML(post.id)}', this)">Curtir (<span class="like-count">${Number(post.likes || 0)}</span>)</button><button class="comm-action-btn" onclick="handleProtectedAction(() => showToast('Dica salva na sua lista.'))">Salvar Dica</button></div></div>`
     )
     .join('');
 }
@@ -814,16 +887,16 @@ function answerFirstVisit(isFirstTime) {
   deviceMeta.visitedBefore = true;
   deviceMeta.answeredFirstVisit = Boolean(isFirstTime);
   saveState(STORAGE_KEYS.DEVICE_META, deviceMeta);
-  showToast(isFirstTime ? 'Que bom ter voce aqui pela primeira vez! Explore as abas.' : 'Bem-vindo de volta a este dispositivo.');
+  showToast(isFirstTime ? 'Que bom ter você aqui pela primeira vez! Explore as abas.' : 'Bem-vindo de volta a este dispositivo.');
 }
 
-// ================= SOBREPOSICAO CENTRAL DE CADASTRO / LOGIN =================
+// ================= SOBREPOSIÇÃO CENTRAL DE CADASTRO / LOGIN =================
 const authGateOverlay = document.getElementById('auth-gate-overlay');
 const authGateMessage = document.getElementById('auth-gate-message');
 const authModal = document.getElementById('auth-modal');
 const btnAuthTrigger = document.getElementById('btn-auth-trigger');
 
-function openAuthGateOverlay(customMsg = 'Para fazer essa acao voce precisa se cadastrar.') {
+function openAuthGateOverlay(customMsg = 'Para fazer essa ação você precisa se cadastrar.') {
   if (!authGateOverlay) return;
   if (authGateMessage) authGateMessage.textContent = customMsg;
   authGateOverlay.classList.add('open');
@@ -848,7 +921,7 @@ function handleProtectedAction(actionFn) {
     return;
   }
   pendingProtectedCallback = actionFn;
-  openAuthGateOverlay('Para fazer essa acao voce precisa se cadastrar.');
+  openAuthGateOverlay('Para fazer essa ação você precisa se cadastrar.');
 }
 
 function syncAuthUI() {
@@ -897,7 +970,7 @@ btnAuthTrigger?.addEventListener('click', () => {
     currentUser = null;
     saveState(STORAGE_KEYS.SESSION, null);
     syncAuthUI();
-    showToast('Voce saiu da conta. Exploracao liberada.');
+    showToast('Você saiu da conta. Exploração liberada.');
   } else {
     openAuthModal('login');
   }
@@ -920,7 +993,7 @@ function handleLoginSubmit(e) {
 
   const found = users.find((u) => u.email.toLowerCase() === identifier || u.arroba.toLowerCase() === identifier);
   if (!found || found.senha !== password) {
-    showToast('Credenciais invalidas. Tente usuario@bokadinhas.com e senha 123 ou cadastre-se.');
+    showToast('Credenciais inválidas. Tente usuario@bokadinhas.com e senha 123 ou cadastre-se.');
     return;
   }
 
@@ -937,7 +1010,7 @@ function handleRegisterSubmit(e) {
   const senha = document.getElementById('reg-password').value;
 
   if (users.some((u) => u.email.toLowerCase() === email || u.arroba.toLowerCase() === arroba.toLowerCase())) {
-    showToast('Ja existe uma conta com esse e-mail ou @usuario.');
+    showToast('Já existe uma conta com esse e-mail ou @usuário.');
     return;
   }
 
@@ -948,7 +1021,7 @@ function handleRegisterSubmit(e) {
   completeAuthSession(newUser, `Conta criada para ${arroba}.`);
 }
 
-// ================= INICIALIZACAO =================
+// ================= INICIALIZAÇÃO =================
 renderAllStallGrids();
 renderCommunityPosts();
 renderRecentSearches();
